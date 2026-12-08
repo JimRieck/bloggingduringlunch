@@ -204,3 +204,33 @@
   line-height: 1.45;
   color: var(--text);
 }
+
+/* "Posts by <name>" under the blog's name, on an author's page
+   (/blog/<blog>?author=<handle>). */
+.tenant-author {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+  font-size: 16px;
+  color: var(--text-h);
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    font-size: 14px;
+    color: var(--text);
+
+    &:hover {
+      color: var(--accent);
+    }
+  }
+}

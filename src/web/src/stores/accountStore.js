@@ -52,7 +52,7 @@ export function createAccountStore(client) {
         const [{ data: profile }, { data: memberships }] = await Promise.all([
           client
             .from('profiles')
-            .select('display_name, avatar_url, profile_setup_dismissed, disabled, is_site_admin')
+            .select('display_name, avatar_url, profile_setup_dismissed, disabled, is_site_admin, author_handle')
             .eq('id', userId)
             .maybeSingle(),
           client

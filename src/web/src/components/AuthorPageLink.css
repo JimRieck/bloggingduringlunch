@@ -1,0 +1,104 @@
+/* My posts' "Your author page" card. */
+.author-page-link {
+  margin: 0 0 24px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: left;
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+  }
+}
+
+.author-page-link-intro {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.author-page-link-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  /* 16px so focusing it doesn't make iOS zoom the page. */
+  input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: 16px;
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--code-bg);
+    color: var(--text-h);
+    box-sizing: border-box;
+    text-overflow: ellipsis;
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+  }
+
+  /* On a phone the address gets a row of its own, buttons underneath,
+     so more of it is readable than a sliver beside two buttons. (After
+     the input rule above, so its flex-basis wins.) */
+  @media (max-width: 768px) {
+    flex-wrap: wrap;
+
+    input {
+      flex-basis: 100%;
+    }
+  }
+}
+
+/* 44px square-ish touch targets (CLAUDE.md). */
+.author-page-link-button {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+
+  &:hover {
+    border-color: var(--accent-border);
+    background: var(--accent-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  img {
+    width: 18px;
+    height: 18px;
+
+    @media (prefers-color-scheme: dark) {
+      filter: invert(1);
+    }
+  }
+}
+
+.author-page-link-status {
+  min-height: 1.2em;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--accent);
+}

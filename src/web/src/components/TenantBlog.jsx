@@ -3,6 +3,8 @@ import { supabase } from '../lib/supabaseClient.js'
 import { StarRating } from './StarRating.jsx'
 import { CommentSection } from './CommentSection.jsx'
 import { PostArticle } from './PostArticle.jsx'
+import { Avatar } from './Avatar.jsx'
+import { AUTHOR_PARAM } from '../lib/tenant.js'
 import './TenantBlog.css'
 
 // Two-step fetch, not an embed -- same reasoning as everywhere else in
@@ -55,6 +57,13 @@ export function TenantBlog({ slug, postSlug }) {
   const [organization, setOrganization] = useState(null)
   const [posts, setPosts] = useState([])
   const [post, setPost] = useState(null)
+  // ?author=<handle> narrows the blog to one author's posts -- the link an
+  // author copies from My posts, e.g. to put on their company's website.
+  const [authorHandle] = useState(() => new URLSearchParams(window.location.search).get(AUTHOR_PARAM))
+  const [author, setAuthor] = useState(null)
+  // Carried onto every link within the author's view, so reading a post
+  // and coming back stays within that author's posts.
+  const authorQuery = author ? `?${AUTHOR_PARAM}=${encodeURIComponent(author.author_handle)}` : ''
 
   useEffect(() => {
     let cancelled = false
@@ -72,6 +81,24 @@ export function TenantBlog({ slug, postSlug }) {
         return
       }
       setOrganization(org)
+
+      let authorRow = null
+      if (authorHandle) {
+        const { data } = await supabase
+          .from('public_profiles')
+          .select('id, display_name, avatar_url, author_handle')
+          .eq('author_handle', authorHandle)
+          .maybeSingle()
+        if (cancelled) return
+        // Unknown author: the list has nothing to show, but a single post
+        // still shows -- just without the author's back link.
+        if (!data && !postSlug) {
+          setStatus('author-not-found')
+          return
+        }
+        authorRow = data
+        setAuthor(data)
+      }
 
       if (postSlug) {
         const { data: onePost } = await supabase
@@ -126,12 +153,13 @@ export function TenantBlog({ slug, postSlug }) {
         return
       }
 
-      const { data: orgPosts } = await supabase
+      let listQuery = supabase
         .from('posts')
         .select('id, title, description, slug, content, published_at, thumbnail_url')
         .eq('organization_id', org.id)
         .eq('status', 'published')
-        .order('published_at', { ascending: false })
+      if (authorRow) listQuery = listQuery.eq('author_id', authorRow.id)
+      const { data: orgPosts } = await listQuery.order('published_at', { ascending: false })
 
       if (cancelled) return
       const rows = orgPosts ?? []
@@ -151,7 +179,7 @@ export function TenantBlog({ slug, postSlug }) {
     return () => {
       cancelled = true
     }
-  }, [slug, postSlug])
+  }, [slug, postSlug, authorHandle])
 
   if (status === 'loading') {
     return (
@@ -169,6 +197,20 @@ export function TenantBlog({ slug, postSlug }) {
         </a>
         <h1>Blog not found</h1>
         <p>There&rsquo;s no blog at this address.</p>
+      </div>
+    )
+  }
+
+  if (status === 'author-not-found') {
+    return (
+      <div id="tenant-blog" className="tenant-status">
+        <a className="tenant-home-link" href="/">
+          ← Blogging During Lunch
+        </a>
+        <h1>Author not found</h1>
+        <p>
+          There&rsquo;s no author at this address. <a href={`/blog/${slug}`}>View {organization.name}&rsquo;s blog →</a>
+        </p>
       </div>
     )
   }
@@ -201,9 +243,15 @@ export function TenantBlog({ slug, postSlug }) {
             <StarRating postId={post.id} />
             <CommentSection postId={post.id} />
           </PostArticle>
-          <a className="link" href={`/blog/${slug}`}>
-            ← All posts from {organization.name}
-          </a>
+          {author ? (
+            <a className="link" href={`/blog/${slug}${authorQuery}`}>
+              ← More from {author.display_name || 'this author'}
+            </a>
+          ) : (
+            <a className="link" href={`/blog/${slug}`}>
+              ← All posts from {organization.name}
+            </a>
+          )}
         </main>
       </div>
     )
@@ -216,12 +264,23 @@ export function TenantBlog({ slug, postSlug }) {
           ← Blogging During Lunch
         </a>
         <h1>{organization.name}</h1>
+        {author && (
+          <div className="tenant-author">
+            <Avatar url={author.avatar_url} label={author.display_name} />
+            <span>Posts by {author.display_name || 'this author'}</span>
+            <a href={`/blog/${slug}`}>All posts on {organization.name} →</a>
+          </div>
+        )}
       </header>
       <main id="tenant-posts">
         {posts.length === 0 ? (
-          <p className="tenant-empty">No posts published yet.</p>
+          <p className="tenant-empty">
+            {author ? `No posts from ${author.display_name || 'this author'} yet.` : 'No posts published yet.'}
+          </p>
         ) : (
-          posts.map((p) => <PostArticle post={p} titleHref={`/blog/${slug}/${p.slug}`} id={p.slug} key={p.slug} />)
+          posts.map((p) => (
+            <PostArticle post={p} titleHref={`/blog/${slug}/${p.slug}${authorQuery}`} id={p.slug} key={p.slug} />
+          ))
         )}
       </main>
     </div>

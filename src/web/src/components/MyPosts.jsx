@@ -1,38 +1,11 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient.js'
 import { getTenantUrl } from '../lib/tenant.js'
+import { copyText } from '../lib/clipboard.js'
 import { MyStats } from './MyStats.jsx'
+import { AuthorPageLink } from './AuthorPageLink.jsx'
 import './MyPosts.css'
 import { formatSiteLongDate as formatDate } from '../lib/siteTime.js'
-
-// navigator.clipboard requires a secure context and isn't available on
-// every browser/device combination this site runs on -- falling back to
-// the older execCommand approach covers those cases.
-async function copyToClipboard(text) {
-  if (navigator.clipboard) {
-    try {
-      await navigator.clipboard.writeText(text)
-      return true
-    } catch {
-      // fall through to the legacy approach below
-    }
-  }
-  const textarea = document.createElement('textarea')
-  textarea.value = text
-  textarea.style.position = 'fixed'
-  textarea.style.opacity = '0'
-  document.body.appendChild(textarea)
-  textarea.focus()
-  textarea.select()
-  try {
-    document.execCommand('copy')
-    return true
-  } catch {
-    return false
-  } finally {
-    document.body.removeChild(textarea)
-  }
-}
 
 export function MyPosts({ organizationId, organizationName, organizationSlug, viewerRole }) {
   const [posts, setPosts] = useState(null)
@@ -84,7 +57,7 @@ export function MyPosts({ organizationId, organizationName, organizationSlug, vi
   }, [posts])
 
   async function handleCopyLink(post) {
-    const ok = await copyToClipboard(getTenantUrl(organizationSlug, post.slug))
+    const ok = await copyText(getTenantUrl(organizationSlug, post.slug))
     if (ok) {
       setCopiedId(post.id)
       setTimeout(() => setCopiedId((id) => (id === post.id ? null : id)), 2000)
@@ -132,6 +105,7 @@ export function MyPosts({ organizationId, organizationName, organizationSlug, vi
           Write a new post
         </a>
       </div>
+      <AuthorPageLink organizationSlug={organizationSlug} organizationName={organizationName} />
       <MyStats posts={posts} />
       {error && (
         <p className="field-error" role="alert">
