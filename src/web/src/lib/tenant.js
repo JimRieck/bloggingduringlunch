@@ -35,3 +35,14 @@ export function getTenantUrl(slug, postSlug) {
   const postPath = postSlug ? `/${postSlug}` : ''
   return `${window.location.origin}/blog/${slug}${postPath}`
 }
+
+// The query parameter that narrows a blog to one author's posts:
+// /blog/<slug>?author=<handle>. The handle is profiles.author_handle
+// (20261208100000_author_handles.sql) -- made once, never changes, so a
+// link embedded on another site keeps working.
+export const AUTHOR_PARAM = 'author'
+
+// An author's page within a blog -- the link My posts shows to copy.
+export function getAuthorPageUrl(slug, authorHandle) {
+  return `${getTenantUrl(slug)}?${AUTHOR_PARAM}=${encodeURIComponent(authorHandle)}`
+}
