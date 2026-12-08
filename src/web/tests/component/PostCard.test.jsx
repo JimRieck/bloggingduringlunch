@@ -25,6 +25,17 @@ describe('PostCard', () => {
     expect(description.previousElementSibling).toHaveTextContent('Shipping During Lunch')
   })
 
+  it('can leave the blog’s name off (an author’s page, which is all one blog), keeping the date and author', () => {
+    const { container, rerender } = render(<PostCard post={post} href="/blog/my-blog/shipping" />)
+    expect(container.querySelector('.recent-post-meta')).toHaveTextContent('My Blog')
+
+    rerender(<PostCard post={post} href="/blog/my-blog/shipping" showBlog={false} />)
+    const meta = container.querySelector('.recent-post-meta')
+    expect(meta).not.toHaveTextContent('My Blog')
+    expect(meta.querySelector('time')).toHaveAttribute('dateTime', '2026-10-01T12:00:00Z')
+    expect(container.querySelector('.recent-post-byline')).toHaveTextContent('By Pat')
+  })
+
   it('shows nothing extra for a post without one', () => {
     const { container } = render(<PostCard post={post} href="/blog/my-blog/shipping" />)
     expect(container.querySelector('.post-card-description')).toBeNull()

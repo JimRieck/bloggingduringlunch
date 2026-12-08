@@ -234,3 +234,11 @@
     }
   }
 }
+
+/* An author's page: their posts as cards, in the same 3/2/1-column grid
+   as the main page (RecentPosts.css). #tenant-posts already pads the
+   page; the compound selector wins over .post-grid's own padding
+   whichever stylesheet the bundle puts last. */
+.post-grid.author-post-grid {
+  padding: 0;
+}
