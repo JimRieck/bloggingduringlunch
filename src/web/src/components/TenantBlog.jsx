@@ -3,8 +3,10 @@ import { supabase } from '../lib/supabaseClient.js'
 import { StarRating } from './StarRating.jsx'
 import { CommentSection } from './CommentSection.jsx'
 import { PostArticle } from './PostArticle.jsx'
+import { PostCard } from './PostCard.jsx'
 import { Avatar } from './Avatar.jsx'
 import { AUTHOR_PARAM } from '../lib/tenant.js'
+import './RecentPosts.css'
 import './TenantBlog.css'
 
 // Two-step fetch, not an embed -- same reasoning as everywhere else in
@@ -153,13 +155,29 @@ export function TenantBlog({ slug, postSlug }) {
         return
       }
 
-      let listQuery = supabase
+      // An author's page lists their posts as cards -- title, picture,
+      // description, date and author -- so it needs neither the bodies nor
+      // the categories and tags the full blog shows.
+      if (authorRow) {
+        const { data: authorPosts } = await supabase
+          .from('posts')
+          .select('id, title, description, slug, published_at, thumbnail_url')
+          .eq('organization_id', org.id)
+          .eq('status', 'published')
+          .eq('author_id', authorRow.id)
+          .order('published_at', { ascending: false })
+        if (cancelled) return
+        setPosts((authorPosts ?? []).map((p) => ({ ...p, organization: org, author: authorRow })))
+        setStatus('ready')
+        return
+      }
+
+      const { data: orgPosts } = await supabase
         .from('posts')
         .select('id, title, description, slug, content, published_at, thumbnail_url')
         .eq('organization_id', org.id)
         .eq('status', 'published')
-      if (authorRow) listQuery = listQuery.eq('author_id', authorRow.id)
-      const { data: orgPosts } = await listQuery.order('published_at', { ascending: false })
+        .order('published_at', { ascending: false })
 
       if (cancelled) return
       const rows = orgPosts ?? []
@@ -277,10 +295,14 @@ export function TenantBlog({ slug, postSlug }) {
           <p className="tenant-empty">
             {author ? `No posts from ${author.display_name || 'this author'} yet.` : 'No posts published yet.'}
           </p>
+        ) : author ? (
+          <div className="post-grid author-post-grid">
+            {posts.map((p) => (
+              <PostCard key={p.id} post={p} href={`/blog/${slug}/${p.slug}${authorQuery}`} showBlog={false} />
+            ))}
+          </div>
         ) : (
-          posts.map((p) => (
-            <PostArticle post={p} titleHref={`/blog/${slug}/${p.slug}${authorQuery}`} id={p.slug} key={p.slug} />
-          ))
+          posts.map((p) => <PostArticle post={p} titleHref={`/blog/${slug}/${p.slug}`} id={p.slug} key={p.slug} />)
         )}
       </main>
     </div>

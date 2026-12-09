@@ -93,3 +93,19 @@
   line-height: 1.45;
   color: var(--text);
 }
+
+/* The whole card opens the post, not just its title -- a far bigger
+   target on a phone (CLAUDE.md asks for 40-44px; a title line is ~25px).
+   The title stays the one real link (one tab stop, one thing a screen
+   reader announces); its ::after just stretches the click area over the
+   card. Nothing else in a card is interactive. */
+.post-grid .post-summary {
+  position: relative;
+}
+
+.post-grid .post-summary h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+}

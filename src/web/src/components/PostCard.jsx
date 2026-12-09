@@ -6,7 +6,9 @@ import { formatSiteLongDate as formatDate } from '../lib/siteTime.js'
 // once it was needed identically in both places. Shows the post's
 // description when it has one; these lists don't load post bodies, so
 // there's no excerpt to fall back to.
-export function PostCard({ post, href, newTab = false, note }) {
+// `showBlog={false}` leaves the blog's name off, for a page that's
+// already all one blog (an author's page in TenantBlog.jsx).
+export function PostCard({ post, href, newTab = false, note, showBlog = true }) {
   return (
     <article className="post-summary">
       {post.thumbnail_url && (
@@ -28,7 +30,7 @@ export function PostCard({ post, href, newTab = false, note }) {
       </h2>
       {post.description && <p className="post-card-description">{post.description}</p>}
       <div className="recent-post-meta">
-        <span>{post.organization.name}</span>
+        {showBlog && <span>{post.organization.name}</span>}
         <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>
       </div>
       {note && <div className="post-card-note">{note}</div>}
