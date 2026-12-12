@@ -14,6 +14,11 @@ type Options = {
   html: string
   text: string
   recipients: string[]
+  // Resend sends only one email for repeat requests with the same key
+  // (it remembers them for 24 hours). Only for a single-request send.
+  idempotencyKey?: string
+  // Why a request failed, for callers that record it.
+  onError?: (message: string) => void
   fetchImpl?: typeof fetch
   pause?: (ms: number) => Promise<void>
 }
@@ -28,6 +33,8 @@ export async function sendBatchEmails({
   html,
   text,
   recipients,
+  idempotencyKey,
+  onError,
   fetchImpl = fetch,
   pause = wait,
 }: Options): Promise<{ sent: number; failed: number }> {
@@ -43,7 +50,11 @@ export async function sendBatchEmails({
     const send = () =>
       fetchImpl(`${apiBase}/emails/batch`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+          ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
+        },
         body: JSON.stringify(chunk.map((to) => ({ from, to: [to], subject, html, text }))),
       })
 
@@ -57,11 +68,14 @@ export async function sendBatchEmails({
         sent += chunk.length
       } else {
         failed += chunk.length
-        console.error('sendBatchEmails: batch failed', res.status, await res.text().catch(() => ''))
+        const detail = await res.text().catch(() => '')
+        console.error('sendBatchEmails: batch failed', res.status, detail)
+        onError?.(`Resend answered ${res.status}: ${detail}`)
       }
     } catch (err) {
       failed += chunk.length
       console.error('sendBatchEmails: batch failed', err)
+      onError?.(`Could not reach Resend: ${err instanceof Error ? err.message : err}`)
     }
   }
 
