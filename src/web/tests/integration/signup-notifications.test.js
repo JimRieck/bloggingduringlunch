@@ -266,6 +266,22 @@ describe('signup notifications', () => {
     expect(await undelivered(siteAdmin.client)).toEqual([])
   })
 
+  it('trying again while one is being sent neither doubles it up nor delays it', async () => {
+    const author = await newAuthorWithOrg('midway', `Midway ${runId}`)
+    const other = fakeResend()
+    // "Try sending again" pressed, and another run started, mid-send.
+    const fetchImpl = async () => {
+      await siteAdmin.client.rpc('retry_signup_notifications')
+      await run(other)
+      return new Response('no', { status: 500 })
+    }
+    await run({ fetchImpl })
+    expect(toAdminAbout(other, author)).toEqual([])
+    const [row] = await queued(author.id)
+    expect(row).toMatchObject({ status: 'pending', locked_at: null })
+    expect(new Date(row.next_attempt_at).getTime()).toBeLessThan(Date.now() + 6 * 60 * 1000)
+  })
+
   it('shows site admins one that has simply been waiting too long', async () => {
     const author = await newAuthorWithOrg('stuck', `Stuck ${runId}`)
     await adminClient

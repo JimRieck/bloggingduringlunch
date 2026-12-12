@@ -181,11 +181,12 @@ as $$
   set status = case when p_ok then 'sent' when attempts >= 6 then 'failed' else 'pending' end,
       sent_at = case when p_ok then now() end,
       last_error = case when p_ok then null else left(p_error, 500) end,
-      next_attempt_at = now() + case attempts
-        when 1 then interval '5 minutes'
-        when 2 then interval '30 minutes'
-        when 3 then interval '3 hours'
-        when 4 then interval '12 hours'
+      next_attempt_at = now() + case
+        -- 0 when "Try again" reset the count while this was being sent.
+        when attempts <= 1 then interval '5 minutes'
+        when attempts = 2 then interval '30 minutes'
+        when attempts = 3 then interval '3 hours'
+        when attempts = 4 then interval '12 hours'
         else interval '1 day'
       end,
       locked_at = null
