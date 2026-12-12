@@ -8,6 +8,7 @@ import { SiteStats } from './SiteStats.jsx'
 import { AiUsage } from './AiUsage.jsx'
 import { TrafficSources } from './TrafficSources.jsx'
 import { Accordion } from './Accordion.jsx'
+import { SignupNotificationAlert } from './SignupNotificationAlert.jsx'
 import './UserDirectory.css'
 import './AdminPanel.css'
 
@@ -168,6 +169,8 @@ export function AdminPanel() {
   return (
     <div id="directory">
       <h1>Site admin</h1>
+
+      <SignupNotificationAlert />
 
       <Accordion title="Site traffic" defaultOpen={false}>
         <SiteStats />

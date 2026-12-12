@@ -1,0 +1,42 @@
+.signup-alert {
+  margin: 0 0 20px;
+  padding: 16px;
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+  text-align: left;
+
+  h2 {
+    margin: 0 0 10px;
+    font-size: 17px;
+    color: var(--text-h);
+  }
+
+  /* Room for several, without pushing the rest of the page away. */
+  ul {
+    margin: 0 0 14px;
+    padding: 0;
+    max-height: 320px;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  li {
+    padding: 8px 0;
+    border-top: 1px solid var(--border);
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    color: var(--text-h);
+  }
+
+  p {
+    margin: 12px 0 0;
+  }
+}
+
+.signup-alert-reason {
+  display: block;
+  font-size: 14px;
+  opacity: 0.85;
+}
